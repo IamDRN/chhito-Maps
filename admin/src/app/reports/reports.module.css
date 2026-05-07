@@ -1,0 +1,22 @@
+.eyebrow {
+  color: #1f8f5f;
+  font-size: 12px;
+  font-weight: 900;
+  margin: 0 0 4px;
+  text-transform: uppercase;
+}
+
+.title {
+  font-size: 32px;
+  margin: 0 0 20px;
+}
+
+.card {
+  background: #ffffff;
+  border: 1px solid #dbe5df;
+  border-radius: 8px;
+  color: #68766f;
+  font-weight: 800;
+  line-height: 1.5;
+  padding: 18px;
+}

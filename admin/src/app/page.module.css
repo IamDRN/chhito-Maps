@@ -1,0 +1,41 @@
+.header {
+  margin-bottom: 24px;
+}
+
+.eyebrow {
+  color: #1f8f5f;
+  font-size: 12px;
+  font-weight: 900;
+  margin: 0 0 4px;
+  text-transform: uppercase;
+}
+
+.header h2 {
+  font-size: 32px;
+  margin: 0;
+}
+
+.stats {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.statCard {
+  background: #ffffff;
+  border: 1px solid #dbe5df;
+  border-radius: 8px;
+  display: grid;
+  gap: 8px;
+  padding: 20px;
+}
+
+.statCard strong {
+  color: #1f8f5f;
+  font-size: 34px;
+}
+
+.statCard span {
+  color: #68766f;
+  font-weight: 800;
+}

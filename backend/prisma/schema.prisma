@@ -1,0 +1,223 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum TravelMode {
+  WALK
+  BIKE
+  CAR
+}
+
+enum SafetyLevel {
+  SAFE
+  CAUTION
+  UNSAFE
+}
+
+enum VerificationStatus {
+  UNVERIFIED
+  COMMUNITY_VERIFIED
+  ADMIN_VERIFIED
+  NEEDS_RECENT_CHECK
+}
+
+enum ShortcutStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  HIDDEN
+}
+
+enum ReportReason {
+  BLOCKED
+  UNSAFE
+  PRIVATE_ROAD
+  WRONG_INFORMATION
+  OTHER
+}
+
+enum ReportStatus {
+  OPEN
+  REVIEWED
+  RESOLVED
+  DISMISSED
+}
+
+enum VerificationType {
+  WORKED_FOR_ME
+  EXISTS
+  DOES_NOT_EXIST
+  CONDITION_CHANGED
+}
+
+enum UserRole {
+  USER
+  MODERATOR
+  ADMIN
+}
+
+model User {
+  id                    String                 @id @default(cuid())
+  name                  String?
+  email                 String?                @unique
+  phoneNumber           String?                @unique
+  role                  UserRole               @default(USER)
+  contributionScore     Int                    @default(0)
+  createdAt             DateTime               @default(now())
+  updatedAt             DateTime               @updatedAt
+  submittedShortcuts    Shortcut[]             @relation("SubmittedShortcuts")
+  approvedShortcuts     Shortcut[]             @relation("ApprovedShortcuts")
+  shortcutPhotos        ShortcutPhoto[]
+  shortcutReports       ShortcutReport[]       @relation("Reporter")
+  reviewedReports       ShortcutReport[]       @relation("ReportReviewer")
+  shortcutVerifications ShortcutVerification[]
+  savedShortcuts        SavedShortcut[]
+  adminActions          AdminAction[]
+  pilotFeedback         PilotFeedback[]
+}
+
+model Shortcut {
+  id                    String                 @id @default(cuid())
+  name                  String
+  areaName              String
+  startLatitude         Float
+  startLongitude        Float
+  endLatitude           Float
+  endLongitude          Float
+  routePolyline         Json
+  supportedModes        TravelMode[]
+  roadCondition         String
+  widthCategory         String
+  safetyLevel           SafetyLevel
+  lightingCondition     String
+  trafficLevel          String
+  bestTimeToUse         String
+  landmarkInstruction   String
+  verificationStatus    VerificationStatus     @default(UNVERIFIED)
+  status                ShortcutStatus         @default(PENDING)
+  workedCount           Int                    @default(0)
+  reportCount           Int                    @default(0)
+  submittedByUserId     String?
+  approvedByUserId      String?
+  createdAt             DateTime               @default(now())
+  updatedAt             DateTime               @updatedAt
+  submittedBy           User?                  @relation("SubmittedShortcuts", fields: [submittedByUserId], references: [id])
+  approvedBy            User?                  @relation("ApprovedShortcuts", fields: [approvedByUserId], references: [id])
+  segments              ShortcutSegment[]
+  photos                ShortcutPhoto[]
+  reports               ShortcutReport[]
+  verifications         ShortcutVerification[]
+  savedByUsers          SavedShortcut[]
+  pilotFeedback         PilotFeedback[]
+
+  @@index([status])
+  @@index([verificationStatus])
+  @@index([areaName])
+}
+
+model ShortcutSegment {
+  id                  String     @id @default(cuid())
+  shortcutId          String
+  segmentOrder        Int
+  segmentPolyline     Json
+  instructionText     String
+  landmarkName        String?
+  warningType         String?
+  supportedModes      TravelMode[]
+  createdAt           DateTime   @default(now())
+  shortcut            Shortcut   @relation(fields: [shortcutId], references: [id], onDelete: Cascade)
+
+  @@index([shortcutId])
+}
+
+model ShortcutPhoto {
+  id                String    @id @default(cuid())
+  shortcutId        String
+  uploadedByUserId  String?
+  photoUrl          String
+  storageKey        String?
+  caption           String?
+  latitude          Float?
+  longitude         Float?
+  createdAt         DateTime  @default(now())
+  shortcut          Shortcut  @relation(fields: [shortcutId], references: [id], onDelete: Cascade)
+  uploadedBy        User?     @relation(fields: [uploadedByUserId], references: [id])
+
+  @@index([shortcutId])
+}
+
+model ShortcutReport {
+  id                String       @id @default(cuid())
+  shortcutId        String
+  reportedByUserId  String?
+  reason            ReportReason
+  description       String?
+  status            ReportStatus @default(OPEN)
+  reviewedByUserId  String?
+  createdAt         DateTime     @default(now())
+  resolvedAt        DateTime?
+  shortcut          Shortcut     @relation(fields: [shortcutId], references: [id], onDelete: Cascade)
+  reportedBy        User?        @relation("Reporter", fields: [reportedByUserId], references: [id])
+  reviewedBy        User?        @relation("ReportReviewer", fields: [reviewedByUserId], references: [id])
+
+  @@index([shortcutId])
+  @@index([status])
+}
+
+model ShortcutVerification {
+  id                String           @id @default(cuid())
+  shortcutId        String
+  userId            String?
+  verificationType  VerificationType
+  comment           String?
+  createdAt         DateTime         @default(now())
+  shortcut          Shortcut         @relation(fields: [shortcutId], references: [id], onDelete: Cascade)
+  user              User?            @relation(fields: [userId], references: [id])
+
+  @@index([shortcutId])
+}
+
+model SavedShortcut {
+  id          String    @id @default(cuid())
+  userId      String
+  shortcutId  String
+  createdAt   DateTime  @default(now())
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  shortcut    Shortcut  @relation(fields: [shortcutId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, shortcutId])
+}
+
+model AdminAction {
+  id             String    @id @default(cuid())
+  adminUserId    String?
+  actionType     String
+  targetType     String
+  targetId       String
+  previousValue  Json?
+  newValue       Json?
+  notes          String?
+  createdAt      DateTime  @default(now())
+  adminUser      User?     @relation(fields: [adminUserId], references: [id])
+}
+
+model PilotFeedback {
+  id                 String    @id @default(cuid())
+  userId             String?
+  feedbackType       String
+  rating             Int
+  message            String
+  testerArea         String?
+  relatedShortcutId  String?
+  createdAt          DateTime  @default(now())
+  user               User?     @relation(fields: [userId], references: [id])
+  relatedShortcut    Shortcut? @relation(fields: [relatedShortcutId], references: [id])
+
+  @@index([feedbackType])
+  @@index([relatedShortcutId])
+}

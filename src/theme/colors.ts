@@ -1,0 +1,16 @@
+export const colors = {
+  background: '#f7faf8',
+  surface: '#ffffff',
+  text: '#15231d',
+  muted: '#68766f',
+  border: '#dbe5df',
+  green50: '#e8f6ef',
+  green100: '#d8f0e4',
+  green700: '#1f8f5f',
+  green900: '#16613f',
+  blue700: '#2c6fd6',
+  orange700: '#d97324',
+  red700: '#b5412e',
+  yellow50: '#fff7e8',
+  yellow700: '#8b5516',
+};
